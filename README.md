@@ -6,6 +6,8 @@ its own.
 
 - **Internet LED** follows real connectivity over whatever uplink is active
   (mwan3-aware), instead of the ethernet WAN port only.
+- **Wi-Fi LEDs** stay lit while the 2.4 / 5 GHz access point is up, instead
+  of blinking on every packet, and go dark when Wi-Fi is off.
 - **Signal bars** (the four indicator LEDs) show the modem's signal quality
   from ModemManager.
 - **Wi-Fi on/off on the reset button**: hold 2-5 s to turn all Wi-Fi off or
@@ -42,6 +44,8 @@ Runs once, on first boot of an image or right after `apk add`:
 
 - turns Wi-Fi on, unless the box already has a Wi-Fi switch state
 - detaches the Internet LED from the `wan` netdev trigger
+- switches the Wi-Fi LEDs from `link tx rx` to `link` (a mode you changed
+  yourself is left alone)
 - finds the existing modem (`proto modemmanager`) and ethernet WAN
   (`proto dhcp` on device `wan`) interfaces; creates `wwan` / `waneth` for
   whichever is missing. A created `wwan` has no APN: set

@@ -18,8 +18,27 @@ detach_wan_led() {
 	uci -q delete system."$cfg".mode
 }
 
+# --- Wi-Fi LEDs ----------------------------------------------------------------
+# board.d/01_leds makes the 2.4 and 5 GHz LEDs blink on every packet. Keep them
+# on while the AP is up instead: still off when Wi-Fi is off (wifi-switch), but
+# no constant flicker. Only the board default is changed, so a mode someone set
+# on purpose is kept.
+
+steady_wifi_led() {
+	local cfg="$1" sysfs mode
+	config_get sysfs "$cfg" sysfs
+	case "$sysfs" in
+		green:wlan-2ghz|green:wlan-5ghz) ;;
+		*) return 0 ;;
+	esac
+	config_get mode "$cfg" mode
+	[ "$mode" = "link tx rx" ] || return 0
+	uci set system."$cfg".mode='link'
+}
+
 config_load system
 config_foreach detach_wan_led led
+config_foreach steady_wifi_led led
 uci commit system
 
 # --- Reset button --------------------------------------------------------------
